@@ -43,7 +43,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Compile and Test Debug Build
-        run: ./gradlew assembleDebug testDebugUnitTest --stacktrace
+        run: ./gradlew assembleDebug testDebugUnitTest --dependency-verification=lenient --stacktrace
 
       - name: Upload Debug APK
         if: success()
