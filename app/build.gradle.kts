@@ -214,7 +214,10 @@ android {
 
     signingConfigs {
         getByName("debug") {
-            storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
+            val customDebugKeystore = file("${System.getProperty("user.home")}/.android/debug.keystore")
+            if (customDebugKeystore.exists()) {
+                storeFile = customDebugKeystore
+            }
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
