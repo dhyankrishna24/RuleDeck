@@ -595,7 +595,7 @@ fun ActiveAutomationUi(
                                 showCreateProfileDialog = true
                             }
                         },
-                        shape = RoundedCornerShape(DesignSystem.Radii.lg),
+                        shape = RoundedCornerShape(percent = 50),
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                         icon = {
@@ -610,7 +610,7 @@ fun ActiveAutomationUi(
 
                 RuleDeckScreen.Tasks -> ExtendedFloatingActionButton(
                     onClick = { showCreateTaskDialog = true },
-                    shape = RoundedCornerShape(DesignSystem.Radii.lg),
+                    shape = RoundedCornerShape(percent = 50),
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     // Material3 clears the extended FAB's text semantics, so the icon's description is the button's name.

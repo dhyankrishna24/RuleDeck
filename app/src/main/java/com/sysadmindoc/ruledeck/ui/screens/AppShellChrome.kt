@@ -123,8 +123,8 @@ internal fun RuleDeckHeader(
                     .padding(
                         start = DesignSystem.Screen.horizontalPadding,
                         end = DesignSystem.Screen.horizontalPadding,
-                        top = 12.dp,
-                        bottom = 10.dp,
+                        top = 16.dp,
+                        bottom = 12.dp,
                     ),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -133,26 +133,28 @@ internal fun RuleDeckHeader(
                     Text(
                         stringResource(screen.labelRes),
                         style = MaterialTheme.typography.headlineSmall.copy(
-                            fontSize = 28.sp,
-                            lineHeight = 33.sp,
+                            fontSize = 30.sp,
+                            lineHeight = 36.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    Spacer(Modifier.height(3.dp))
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
                             Modifier
-                                .size(7.dp)
+                                .size(8.dp)
                                 .background(
                                     color = when (screen) {
                                         RuleDeckScreen.Diagnostics -> MaterialTheme.colorScheme.tertiary
                                         RuleDeckScreen.RunLog, RuleDeckScreen.Inspector -> MaterialTheme.colorScheme.primary
                                         else -> MaterialTheme.colorScheme.primary
                                     },
-                                    shape = RoundedCornerShape(DesignSystem.Radii.xs),
+                                    shape = RoundedCornerShape(percent = 50),
                                 ),
                         )
                         Text(
@@ -175,9 +177,9 @@ internal fun RuleDeckHeader(
                 Icon(
                     imageVector = screen.icon(),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
-                        .padding(12.dp)
+                        .padding(8.dp)
                         .size(24.dp),
                 )
             }
@@ -185,7 +187,7 @@ internal fun RuleDeckHeader(
                 Modifier
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant),
+                    .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
             )
         }
     }
@@ -216,11 +218,11 @@ internal fun RuleDeckNavigationItem(
     ) {
         Box(
             modifier = Modifier
-                .size(width = 48.dp, height = 30.dp)
+                .size(width = 56.dp, height = 32.dp)
                 .then(
                     if (selected) Modifier.background(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.13f),
-                        shape = RoundedCornerShape(DesignSystem.Radii.sm),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                        shape = RoundedCornerShape(DesignSystem.Radii.md),
                     ) else Modifier
                 ),
             contentAlignment = Alignment.Center,
@@ -233,10 +235,12 @@ internal fun RuleDeckNavigationItem(
                 modifier = Modifier.size(22.dp),
             )
         }
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(3.dp))
         Text(
             label,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium,
+            ),
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -315,10 +319,11 @@ internal fun StatusPill(
 ) {
     Surface(
         modifier = modifier,
-        color = Color.Transparent,
+        color = color.copy(alpha = 0.12f),
+        shape = RoundedCornerShape(percent = 50),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -329,7 +334,7 @@ internal fun StatusPill(
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
                 color = color,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

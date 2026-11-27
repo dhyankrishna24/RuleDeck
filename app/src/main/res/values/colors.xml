@@ -10,15 +10,15 @@
     <!-- LightSurface -->
     <color name="widget_background">#FFFFFF</color>
     <!-- LightOutline -->
-    <color name="widget_border">#78879A</color>
+    <color name="widget_border">#D1D6DE</color>
     <!-- LightCyan -->
-    <color name="widget_primary">#006A86</color>
+    <color name="widget_primary">#0072DE</color>
     <!-- LightText -->
-    <color name="widget_text_primary">#162033</color>
+    <color name="widget_text_primary">#111827</color>
     <!-- LightSubtext -->
-    <color name="widget_text_secondary">#59677C</color>
+    <color name="widget_text_secondary">#6B7280</color>
     <!-- LightBase: the splash and pre-composition window fill. -->
-    <color name="window_background">#F3F7FC</color>
+    <color name="window_background">#F2F4F8</color>
     <!-- BrandCyan: the notification accent, in both themes. -->
-    <color name="notification_accent">#13A8D5</color>
+    <color name="notification_accent">#3E86FB</color>
 </resources>

@@ -28,14 +28,14 @@ object DesignSystem {
     }
 
     // ========== Border Radius Scale ==========
-    // Consistent radius scale for modern, slightly rounded aesthetic
+    // Samsung One UI rounded aesthetic with smooth squircles and pills
     object Radii {
-        val xs = 2.dp      // Tight radius (small controls)
-        val sm = 4.dp      // Small radius (inputs, compact controls)
-        val md = 6.dp      // Medium radius (cards, standard buttons)
-        val lg = 8.dp      // Large radius (dialogs, large cards)
-        val xl = 8.dp      // Extra large radius (bottom sheets, premium cards)
-        val xxl = 8.dp     // Maximum surface radius
+        val xs = 8.dp      // Tight radius (small controls, pills)
+        val sm = 12.dp     // Small radius (inputs, compact controls)
+        val md = 18.dp     // Medium radius (inner cards, standard buttons)
+        val lg = 24.dp     // Large radius (One UI routine cards, dialogs)
+        val xl = 28.dp     // Extra large radius (bottom sheets, premium cards)
+        val xxl = 32.dp    // Maximum surface radius
     }
 
     // ========== Elevation/Shadow Scale ==========

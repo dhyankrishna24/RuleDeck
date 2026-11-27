@@ -23,16 +23,31 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -43,11 +58,14 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -211,6 +229,9 @@ internal fun ProfilesScreen(
             }
         }
         item {
+            SamsungModesPresetsRow(onBrowseTemplates)
+        }
+        item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -226,7 +247,7 @@ internal fun ProfilesScreen(
                         { IconButton(onClick = { profileSearchQuery = "" }) { Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.workspace_search_profiles_clear)) } }
                     } else null,
                     singleLine = true,
-                    shape = RoundedCornerShape(DesignSystem.Radii.lg),
+                    shape = RoundedCornerShape(percent = 50),
                 )
                 LibrarySortButton(librarySort, defaultIsName = true)
                 WorkspaceActionsButton(
@@ -247,6 +268,7 @@ internal fun ProfilesScreen(
                             selected = selectedGroup == null,
                             onClick = { selectedGroup = null },
                             label = { Text(stringResource(R.string.label_all)) },
+                            shape = RoundedCornerShape(percent = 50),
                         )
                     }
                     items(groups, key = { it }) { group ->
@@ -254,6 +276,7 @@ internal fun ProfilesScreen(
                             selected = selectedGroup == group,
                             onClick = { selectedGroup = if (selectedGroup == group) null else group },
                             label = { Text(group) },
+                            shape = RoundedCornerShape(percent = 50),
                         )
                     }
                 }
@@ -348,6 +371,134 @@ internal fun StorageDecodeWarningCard(issues: List<StorageDecodeIssue>) {
     )
 }
 
+internal fun contextIcon(type: ContextType): androidx.compose.ui.graphics.vector.ImageVector = when (type) {
+    ContextType.APPLICATION -> Icons.Filled.Apps
+    ContextType.TIME -> Icons.Filled.Schedule
+    ContextType.DAY -> Icons.Filled.CalendarMonth
+    ContextType.LOCATION -> Icons.Filled.LocationOn
+    ContextType.STATE -> Icons.Filled.Sensors
+    ContextType.EVENT -> Icons.Filled.Bolt
+    ContextType.PLUGIN -> Icons.Filled.Extension
+}
+
+internal fun contextColor(type: ContextType): androidx.compose.ui.graphics.Color = when (type) {
+    ContextType.APPLICATION -> androidx.compose.ui.graphics.Color(0xFF3E86FB)
+    ContextType.TIME -> androidx.compose.ui.graphics.Color(0xFF6366F1)
+    ContextType.DAY -> androidx.compose.ui.graphics.Color(0xFF8B5CF6)
+    ContextType.LOCATION -> androidx.compose.ui.graphics.Color(0xFF10B981)
+    ContextType.STATE -> androidx.compose.ui.graphics.Color(0xFFF59E0B)
+    ContextType.EVENT -> androidx.compose.ui.graphics.Color(0xFFF43F5E)
+    ContextType.PLUGIN -> androidx.compose.ui.graphics.Color(0xFF06B6D4)
+}
+
+internal fun profileIconAndColor(
+    profile: Profile,
+    primaryColor: androidx.compose.ui.graphics.Color,
+): Pair<androidx.compose.ui.graphics.vector.ImageVector, androidx.compose.ui.graphics.Color> {
+    val name = profile.name.lowercase()
+    return when {
+        "sleep" in name || "bed" in name || "night" in name -> Icons.Filled.Bedtime to androidx.compose.ui.graphics.Color(0xFF6366F1)
+        "driv" in name || "car" in name -> Icons.Filled.DirectionsCar to androidx.compose.ui.graphics.Color(0xFF0EA5E9)
+        "exercis" in name || "gym" in name || "workout" in name || "run" in name -> Icons.Filled.FitnessCenter to androidx.compose.ui.graphics.Color(0xFFF97316)
+        "relax" in name || "coffee" in name || "home" in name -> Icons.Filled.Coffee to androidx.compose.ui.graphics.Color(0xFF10B981)
+        "work" in name || "office" in name -> Icons.Filled.Work to androidx.compose.ui.graphics.Color(0xFF8B5CF6)
+        profile.contexts.isNotEmpty() -> {
+            val firstType = profile.contexts.first().type
+            contextIcon(firstType) to contextColor(firstType)
+        }
+        else -> Icons.Filled.Tune to primaryColor
+    }
+}
+
+@Composable
+private fun SamsungModesPresetsRow(
+    onBrowseTemplates: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    data class ModePreset(
+        val name: String,
+        val icon: androidx.compose.ui.graphics.vector.ImageVector,
+        val color: androidx.compose.ui.graphics.Color,
+    )
+    val presets = remember {
+        listOf(
+            ModePreset("Sleep", Icons.Filled.Bedtime, androidx.compose.ui.graphics.Color(0xFF6366F1)),
+            ModePreset("Driving", Icons.Filled.DirectionsCar, androidx.compose.ui.graphics.Color(0xFF0EA5E9)),
+            ModePreset("Exercise", Icons.Filled.FitnessCenter, androidx.compose.ui.graphics.Color(0xFFF97316)),
+            ModePreset("Relax", Icons.Filled.Coffee, androidx.compose.ui.graphics.Color(0xFF10B981)),
+            ModePreset("Work", Icons.Filled.Work, androidx.compose.ui.graphics.Color(0xFF8B5CF6)),
+        )
+    }
+
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Modes",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            )
+            TextButton(
+                onClick = onBrowseTemplates,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.action_browse_templates),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(horizontal = 2.dp),
+        ) {
+            items(presets, key = { it.name }) { preset ->
+                Surface(
+                    onClick = onBrowseTemplates,
+                    shape = RoundedCornerShape(DesignSystem.Radii.md),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(percent = 50),
+                            color = preset.color.copy(alpha = 0.16f),
+                            modifier = Modifier.size(34.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    preset.icon,
+                                    contentDescription = null,
+                                    tint = preset.color,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                        Column {
+                            Text(
+                                preset.name,
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                            )
+                            Text(
+                                stringResource(R.string.label_paused),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun ProfileCard(
     profile: Profile,
@@ -374,34 +525,46 @@ private fun ProfileCard(
         else -> stringResource(R.string.label_paused)
     }
     val toggleDescription = stringResource(R.string.a11y_profile_status, profile.name)
+    val (headerIcon, headerTint) = profileIconAndColor(profile, MaterialTheme.colorScheme.primary)
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f)),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = RoundedCornerShape(DesignSystem.Radii.md),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        shape = RoundedCornerShape(DesignSystem.Radii.lg),
     ) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm)) {
+        Column(
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md),
+        ) {
             Row(
                 modifier = Modifier.expandCollapseToggle(expanded) { expanded = !expanded },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm),
             ) {
                 Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.66f),
-                    shape = RoundedCornerShape(DesignSystem.Radii.md),
+                    color = headerTint.copy(alpha = 0.16f),
+                    shape = RoundedCornerShape(DesignSystem.Radii.sm),
+                    modifier = Modifier.size(42.dp),
                 ) {
-                    // Decorative: the switch carries "<name> profile status" and its state.
-                    Icon(
-                        Icons.Filled.CheckCircle,
-                        contentDescription = null,
-                        tint = if (profile.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(10.dp).size(22.dp),
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            headerIcon,
+                            contentDescription = null,
+                            tint = if (profile.enabled) headerTint else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(profile.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        profile.name,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     Text(
                         stringResource(R.string.workspace_runs_task, enterTaskName),
                         style = MaterialTheme.typography.bodySmall,
@@ -446,9 +609,12 @@ private fun ProfileCard(
                 horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm),
             ) {
                 if (running) StatusPill(stringResource(R.string.label_running), MaterialTheme.colorScheme.primary)
+                StatusPill(
+                    profileState,
+                    if (profile.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(
                     text = listOf(
-                        profileState,
                         pluralStringResource(R.plurals.label_context_count, profile.contexts.size, profile.contexts.size),
                         stringResource(R.string.label_cooldown_seconds, profile.cooldownSec),
                     ).joinToString(" · "),
@@ -459,24 +625,184 @@ private fun ProfileCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (expanded && profile.contexts.isEmpty()) {
-                InlineNotice(
-                    title = stringResource(R.string.workspace_profile_cannot_match),
-                    body = stringResource(R.string.workspace_profile_cannot_match_body),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            } else if (expanded) {
-                profile.contexts.forEachIndexed { index, context ->
-                    ContextRow(
-                        index = index,
-                        context = context,
-                        onEdit = { onEditContext(index, context) },
-                        onDelete = { onDeleteContext(index) },
-                    )
+            if (expanded) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
+                // === Samsung Modes & Routines IF Section ===
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                                shape = RoundedCornerShape(percent = 50),
+                            ) {
+                                Text(
+                                    text = "IF",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.contexts_title),
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                            )
+                        }
+                        TextButton(
+                            onClick = onAddContext,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                        ) {
+                            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.action_add_context), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+
+                    if (profile.contexts.isEmpty()) {
+                        InlineNotice(
+                            title = stringResource(R.string.workspace_profile_cannot_match),
+                            body = stringResource(R.string.workspace_profile_cannot_match_body),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    } else {
+                        profile.contexts.forEachIndexed { index, context ->
+                            ContextRow(
+                                index = index,
+                                context = context,
+                                onEdit = { onEditContext(index, context) },
+                                onDelete = { onDeleteContext(index) },
+                            )
+                        }
+                    }
+                }
+
+                // === Samsung Modes & Routines Downward Flow Connector ===
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        shape = RoundedCornerShape(percent = 50),
+                        modifier = Modifier.size(28.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Filled.ArrowDownward,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                }
+
+                // === Samsung Modes & Routines THEN Section ===
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f),
+                            shape = RoundedCornerShape(percent = 50),
+                        ) {
+                            Text(
+                                text = "THEN",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.tasks_title),
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        )
+                    }
+
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                        shape = RoundedCornerShape(DesignSystem.Radii.md),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(percent = 50),
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                                modifier = Modifier.size(36.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        Icons.Filled.PlayArrow,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    enterTaskName,
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    stringResource(R.string.workspace_runs_task, enterTaskName),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // === One UI Pill Action Buttons ===
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = onPreflight,
+                        shape = RoundedCornerShape(percent = 50),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            stringResource(R.string.action_preflight),
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        )
+                    }
+                    Button(
+                        onClick = onEdit,
+                        shape = RoundedCornerShape(percent = 50),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            stringResource(R.string.action_edit),
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        )
+                    }
                 }
             }
         }
     }
+}
 }
 
 /**
@@ -580,7 +906,7 @@ internal fun TasksScreen(
                     { IconButton(onClick = { taskSearchQuery = "" }) { Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.workspace_search_tasks_clear)) } }
                 } else null,
                 singleLine = true,
-                shape = RoundedCornerShape(DesignSystem.Radii.lg),
+                shape = RoundedCornerShape(percent = 50),
             )
             LibrarySortButton(librarySort, defaultIsName = true)
             }
@@ -662,31 +988,38 @@ private fun TaskCard(
             .fillMaxWidth()
             .animateContentSize(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = RoundedCornerShape(DesignSystem.Radii.md),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        shape = RoundedCornerShape(DesignSystem.Radii.lg),
     ) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.md)) {
             Row(
                 modifier = Modifier.expandCollapseToggle(expanded) { expanded = !expanded },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm),
             ) {
                 Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = RoundedCornerShape(DesignSystem.Radii.md),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+                    shape = RoundedCornerShape(DesignSystem.Radii.sm),
+                    modifier = Modifier.size(42.dp),
                 ) {
-                    Icon(
-                        Icons.Filled.PlayArrow,
-                        contentDescription = runDescription,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .padding(8.dp)
-                            .size(20.dp)
-                            .clearAndSetSemantics { },
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Filled.PlayArrow,
+                            contentDescription = runDescription,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .size(22.dp)
+                                .clearAndSetSemantics { },
+                        )
+                    }
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(task.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        task.name,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     Text(
                         pluralStringResource(R.plurals.label_action_count, task.actions.size, task.actions.size),
                         style = MaterialTheme.typography.bodySmall,
@@ -696,16 +1029,19 @@ private fun TaskCard(
                 Button(
                     onClick = onRun,
                     modifier = Modifier.semantics { contentDescription = runDescription },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    shape = RoundedCornerShape(DesignSystem.Radii.sm),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                    shape = RoundedCornerShape(percent = 50),
                 ) {
                     Icon(
                         Icons.Filled.PlayArrow,
                         contentDescription = runDescription,
                         modifier = Modifier.clearAndSetSemantics { },
                     )
-                    Spacer(Modifier.width(2.dp))
-                    Text(stringResource(R.string.action_run), style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        stringResource(R.string.action_run),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    )
                 }
                 TaskActionsMenu(
                     contentDescription = stringResource(R.string.a11y_duplicate_task, task.name),
@@ -1118,18 +1454,34 @@ private fun ContextRow(
     val contextTypeLabel = stringResource(contextTitleRes(context.type))
     val editDescription = stringResource(R.string.a11y_edit_context, index + 1, contextTypeLabel)
     val deleteDescription = stringResource(R.string.a11y_delete_context, index + 1, contextTypeLabel)
+    val icon = contextIcon(context.type)
+    val tint = contextColor(context.type)
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f),
-        shape = RoundedCornerShape(DesignSystem.Radii.sm),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+        shape = RoundedCornerShape(DesignSystem.Radii.md),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(DesignSystem.Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            Surface(
+                shape = RoundedCornerShape(percent = 50),
+                color = tint.copy(alpha = 0.16f),
+                modifier = Modifier.size(36.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
             Column(Modifier.weight(1f)) {
-                Text(contextTypeLabel, style = MaterialTheme.typography.titleSmall)
+                Text(contextTypeLabel, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                 Text(
                     contextConfigSummary(context),
                     style = MaterialTheme.typography.bodySmall,

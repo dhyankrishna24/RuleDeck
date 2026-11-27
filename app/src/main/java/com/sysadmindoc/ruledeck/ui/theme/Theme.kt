@@ -22,18 +22,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 
-// Quiet Workshop palette. Cyan carries action and selection while navy creates structure on black.
-private val BrandCyan = Color(0xFF13A8D5)
-private val BrandCyanBright = Color(0xFF62DDF4)
+// Samsung One UI palette. Vibrant One UI blue carries action and selection with signature dark containers.
+private val BrandCyan = Color(0xFF3E86FB)
+private val BrandCyanBright = Color(0xFF6BB1FF)
 private val SignalAmber = Color(0xFFFFB42E)
 private val SignalRed = Color(0xFFFF6B66)
-private val Text = Color(0xFFF7FAFF)
-private val TextSecondary = Color(0xFFA7B3C6)
-private val WorkshopBackground = Color(0xFF050A13)
-private val WorkshopSurface = Color(0xFF081120)
-private val WorkshopNavy = Color(0xFF0C172E)
-private val WorkshopElevated = Color(0xFF12213B)
-private val WorkshopOutline = Color(0xFF2B3D59)
+private val Text = Color(0xFFFFFFFF)
+private val TextSecondary = Color(0xFF8E8E93)
+private val WorkshopBackground = Color(0xFF000000)
+private val WorkshopSurface = Color(0xFF141416)
+private val WorkshopNavy = Color(0xFF1C1C1E)
+private val WorkshopElevated = Color(0xFF2C2C2E)
+private val WorkshopOutline = Color(0xFF2D3036)
 
 private val Graphite = darkColorScheme(
     primary = BrandCyan,
@@ -117,19 +117,17 @@ private val Amoled = darkColorScheme(
     surfaceDim = Color.Black,
 )
 
-// Catppuccin Latte palette for the light theme. Mirrors the dark scheme's structure so every
-// semantic token (including the *Container and outlineVariant slots the UI relies on) is defined
-// and coherent in both modes, rather than falling back to mismatched Material defaults.
-private val LightCyan = Color(0xFF006A86)
+// Samsung One UI Light palette. Crisp clean white cards on subtle light gray background with One UI blue.
+private val LightCyan = Color(0xFF0072DE)
 private val LightAmber = Color(0xFF775500)
 private val LightBlue = Color(0xFF146477)
 private val LightRed = Color(0xFFA34141)
-private val LightText = Color(0xFF162033)
-private val LightSubtext = Color(0xFF59677C)
-private val LightBase = Color(0xFFF3F7FC)
+private val LightText = Color(0xFF111827)
+private val LightSubtext = Color(0xFF6B7280)
+private val LightBase = Color(0xFFF2F4F8)
 private val LightSurface = Color(0xFFFFFFFF)
-private val LightElevated = Color(0xFFE8F0F8)
-private val LightOutline = Color(0xFF78879A)
+private val LightElevated = Color(0xFFE9EDF4)
+private val LightOutline = Color(0xFFD1D6DE)
 
 private val Light = lightColorScheme(
     primary = LightCyan,
@@ -251,11 +249,11 @@ private val RuleDeckTypography = Typography(
 )
 
 private val RuleDeckShapes = Shapes(
-    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(2.dp),
-    small = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
-    medium = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
-    large = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+    small = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+    medium = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+    large = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
 )
 
 /**
