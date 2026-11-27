@@ -103,6 +103,7 @@ import com.sysadmindoc.ruledeck.core.engine.ActiveExecution
 import com.sysadmindoc.ruledeck.core.engine.SingleActionRun
 import com.sysadmindoc.ruledeck.core.model.ActionSpec
 import com.sysadmindoc.ruledeck.core.model.ContextSpec
+import com.sysadmindoc.ruledeck.core.model.ContextType
 import com.sysadmindoc.ruledeck.core.model.Profile
 import com.sysadmindoc.ruledeck.core.model.RunLogEntry
 import com.sysadmindoc.ruledeck.core.model.Task
@@ -651,7 +652,7 @@ private fun ProfileCard(
                                 )
                             }
                             Text(
-                                text = stringResource(R.string.contexts_title),
+                                text = stringResource(R.string.import_count_contexts),
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                             )
                         }
@@ -661,7 +662,7 @@ private fun ProfileCard(
                         ) {
                             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(stringResource(R.string.action_add_context), style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(R.string.profile_add_context), style = MaterialTheme.typography.labelMedium)
                         }
                     }
 
@@ -723,7 +724,7 @@ private fun ProfileCard(
                             )
                         }
                         Text(
-                            text = stringResource(R.string.tasks_title),
+                            text = stringResource(R.string.nav_tasks),
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                         )
                     }
@@ -802,7 +803,6 @@ private fun ProfileCard(
             }
         }
     }
-}
 }
 
 /**
